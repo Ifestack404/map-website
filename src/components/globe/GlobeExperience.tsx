@@ -113,7 +113,7 @@ function EarthGroup() {
     EARTH_TEXTURES.bump,
   ]);
 
-  const targetQuat = useMemo(() => {
+  const targetVec = useMemo(() => {
     if (!selected) return null;
     const country = getCountryById(selected.id);
     if (!country) return null;
@@ -122,24 +122,40 @@ function EarthGroup() {
       ? country.bbox.minLng
       : (country.bbox.minLng + country.bbox.maxLng) / 2;
     const [x, y, z] = latLngToCartesian(lat, lng, 1);
-    return new Quaternion().setFromUnitVectors(
-      new Vector3(x, y, z).normalize(),
-      new Vector3(0, 0.12, 1).normalize(),
-    );
+    return new Vector3(x, y, z).normalize();
   }, [selected]);
 
-  useFrame((_, delta) => {
+  const downPos = useRef<{ x: number; y: number } | null>(null);
+  const scratchQuat = useMemo(() => new Quaternion(), []);
+  const scratchDir = useMemo(() => new Vector3(), []);
+
+  useFrame(({ camera }, delta) => {
     const group = groupRef.current;
     if (!group) return;
-    if (targetQuat) {
-      group.quaternion.slerp(targetQuat, Math.min(1, delta * 2.4));
+    if (targetVec) {
+      // Face the selected country toward wherever the camera currently is.
+      scratchDir.copy(camera.position).normalize();
+      scratchDir.y += 0.1;
+      scratchDir.normalize();
+      scratchQuat.setFromUnitVectors(targetVec, scratchDir);
+      group.quaternion.slerp(scratchQuat, Math.min(1, delta * 2.4));
     } else if (performance.now() - lastInteract.current > 2500) {
-      group.rotation.y += delta * 0.045;
+      group.rotateY(delta * 0.045);
     }
   });
 
   const onClick = (event: ThreeEvent<MouseEvent>) => {
     event.stopPropagation();
+    // Ignore the click that ends a drag-rotate.
+    if (
+      downPos.current &&
+      Math.hypot(
+        event.clientX - downPos.current.x,
+        event.clientY - downPos.current.y,
+      ) > 6
+    ) {
+      return;
+    }
     lastInteract.current = performance.now();
     const group = groupRef.current;
     if (!group) return;
@@ -153,8 +169,9 @@ function EarthGroup() {
   return (
     <group
       ref={groupRef}
-      onPointerDown={() => {
+      onPointerDown={(event) => {
         lastInteract.current = performance.now();
+        downPos.current = { x: event.clientX, y: event.clientY };
       }}
     >
       <mesh onClick={onClick}>

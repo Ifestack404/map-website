@@ -34,10 +34,10 @@ function labelLimit(distance: number): {
 }
 
 function scaleForRank(rank: number): number {
-  if (rank < 8) return 0.34;
-  if (rank < 18) return 0.26;
-  if (rank < 32) return 0.21;
-  return 0.17;
+  if (rank < 8) return 0.115;
+  if (rank < 18) return 0.09;
+  if (rank < 32) return 0.072;
+  return 0.058;
 }
 
 /**
