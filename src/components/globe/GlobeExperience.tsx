@@ -9,7 +9,7 @@
  * some GPUs in the previous build.
  */
 
-import { Suspense, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
 import { OrbitControls, Stars, useProgress, useTexture } from "@react-three/drei";
 import {
@@ -214,9 +214,11 @@ function Scene() {
 function LoaderOverlay() {
   const { progress, active } = useProgress();
   const [gone, setGone] = useState(false);
-  if (!active && progress >= 100 && !gone) {
-    setTimeout(() => setGone(true), 350);
-  }
+  useEffect(() => {
+    if (active || progress < 100) return;
+    const t = setTimeout(() => setGone(true), 350);
+    return () => clearTimeout(t);
+  }, [active, progress]);
   if (gone) return null;
   const pct = Math.max(6, Math.round(progress));
   return (
