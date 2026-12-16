@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
+import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import { useSelectedCountry } from "@/hooks/useCountryInteraction";
 
 /**
@@ -26,14 +26,14 @@ export function GlobeEffects() {
   }, [isMobile, selected]);
 
   return (
-    <EffectComposer multisampling={isMobile ? 0 : 2}>
+    {/* multisampling off: MSAA render targets draw black rectangles on some GPUs */}
+    <EffectComposer multisampling={0}>
       <Bloom
         intensity={bloom.intensity}
         luminanceThreshold={bloom.luminanceThreshold}
         mipmapBlur
         levels={bloom.levels}
       />
-      <Vignette eskil={false} offset={0.12} darkness={isMobile ? 0.4 : 0.52} />
     </EffectComposer>
   );
 }

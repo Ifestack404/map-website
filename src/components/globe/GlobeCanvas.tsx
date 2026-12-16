@@ -52,7 +52,7 @@ export function GlobeCanvas() {
           near: GLOBE_CAMERA.near,
           far: GLOBE_CAMERA.far,
         }}
-        dpr={[1, 1.75]}
+        dpr={[1, 1.5]}
         gl={{
           antialias: true,
           alpha: false,
