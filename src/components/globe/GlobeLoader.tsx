@@ -16,7 +16,7 @@ export function GlobeLoader({ progress, fading = false }: GlobeLoaderProps) {
 
   return (
     <div
-      className={`absolute inset-0 z-20 flex items-center justify-center bg-[#020617] transition-opacity duration-500 ${
+      className={`absolute inset-0 z-20 flex items-center justify-center bg-[radial-gradient(circle_at_50%_42%,#173a5e_0%,#0a1a30_58%,#061222_100%)] transition-opacity duration-500 ${
         fading ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
       role="status"

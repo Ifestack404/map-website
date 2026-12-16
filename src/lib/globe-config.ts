@@ -48,19 +48,19 @@ export const GLOBE_CONTROLS = {
   maxPolarAngle: MathUtils.degToRad(172),
 };
 
-export const GLOBE_BACKGROUND = "#020617";
+export const GLOBE_BACKGROUND = "#0a1a30";
 
 export const GLOBE_LIGHTING = {
-  ambient: { intensity: 0.28, color: "#9bbcff" },
+  ambient: { intensity: 0.95, color: "#cfe4ff" },
   sun: {
-    position: [7.5, 2.4, 4.8] as const,
-    intensity: 2.35,
+    position: [4.5, 2.2, 8] as const,
+    intensity: 2.5,
     color: "#fff4e0",
   },
   hemisphere: {
     sky: "#b9d7ff",
-    ground: "#071018",
-    intensity: 0.32,
+    ground: "#274b66",
+    intensity: 0.85,
   },
 } as const;
 

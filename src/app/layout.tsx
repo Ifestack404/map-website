@@ -24,7 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="h-full overflow-hidden bg-[#020617] text-slate-100">
+      <body className="h-full overflow-hidden bg-[#0a1a30] text-slate-100">
         {children}
       </body>
     </html>

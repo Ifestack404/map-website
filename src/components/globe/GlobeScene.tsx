@@ -46,7 +46,7 @@ export function GlobeScene({ onGlobeReady }: GlobeSceneProps) {
       <Stars
         radius={90}
         depth={40}
-        count={4500}
+        count={2600}
         factor={3.2}
         saturation={0}
         fade

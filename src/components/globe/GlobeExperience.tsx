@@ -18,7 +18,7 @@ const GlobeCanvas = dynamic(
  */
 export function GlobeExperience() {
   return (
-    <main className="relative h-dvh w-full overflow-hidden bg-[#020617]">
+    <main className="relative h-dvh w-full overflow-hidden bg-[#0a1a30]">
       <GlobeCanvas />
       <FolderPanel />
     </main>

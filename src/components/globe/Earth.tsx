@@ -117,11 +117,11 @@ export function Earth({ interactionRef, children, onReady }: EarthProps) {
           bumpMap={bumpMap}
           bumpMap-anisotropy={anisotropy}
           bumpScale={0.045}
-          roughness={0.74}
+          roughness={0.62}
           metalness={0.06}
           // Soft fill so the night side remains readable without a night-lights map.
-          emissive="#041018"
-          emissiveIntensity={0.18}
+          emissive="#123a52"
+          emissiveIntensity={0.42}
         />
       </mesh>
 
