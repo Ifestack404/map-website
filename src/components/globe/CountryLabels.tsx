@@ -34,10 +34,10 @@ function labelLimit(distance: number): {
 }
 
 function scaleForRank(rank: number): number {
-  if (rank < 8) return 0.115;
-  if (rank < 18) return 0.09;
-  if (rank < 32) return 0.072;
-  return 0.058;
+  if (rank < 8) return 0.088;
+  if (rank < 18) return 0.07;
+  if (rank < 32) return 0.056;
+  return 0.045;
 }
 
 /**
@@ -77,11 +77,14 @@ function makeLabelSprite(name: string, rank: number): Sprite {
     map: texture,
     transparent: true,
     depthWrite: false,
+    // Labels sit on the surface; depth-testing clips letters at the limb.
+    // Back-side labels are culled by the facing check instead.
+    depthTest: false,
   });
   const sprite = new Sprite(material);
   const height = scaleForRank(rank);
   sprite.scale.set(height * (canvas.width / canvas.height), height, 1);
-  sprite.renderOrder = 3;
+  sprite.renderOrder = 10;
   sprite.raycast = () => {};
   return sprite;
 }
