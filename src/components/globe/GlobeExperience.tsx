@@ -211,6 +211,66 @@ function FlightArcs() {
   );
 }
 
+/** Live layer: ISS position + recent earthquakes (public APIs, CORS-open). */
+function LiveLayer({ on }: { on: boolean }) {
+  const [quakes, setQuakes] = useState<number[]>([]);
+  const [iss, setIss] = useState<[number, number, number] | null>(null);
+
+  useEffect(() => {
+    if (!on) return;
+    let alive = true;
+    fetch("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson")
+      .then((r) => r.json())
+      .then((data) => {
+        if (!alive) return;
+        const positions: number[] = [];
+        for (const f of data.features ?? []) {
+          const [lng, lat] = f.geometry.coordinates;
+          positions.push(...latLngToCartesian(lat, lng, R * 1.015));
+        }
+        setQuakes(positions);
+      })
+      .catch(() => {});
+    const loadIss = () => {
+      fetch("https://api.wheretheiss.at/v1/satellites/25544")
+        .then((r) => r.json())
+        .then((d) => {
+          if (alive) setIss(latLngToCartesian(d.latitude, d.longitude, R * 1.12));
+        })
+        .catch(() => {});
+    };
+    loadIss();
+    const timer = setInterval(loadIss, 5000);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, [on]);
+
+  const quakeGeometry = useMemo(() => {
+    const g = new BufferGeometry();
+    g.setAttribute("position", new Float32BufferAttribute(quakes, 3));
+    return g;
+  }, [quakes]);
+
+  if (!on) return null;
+  return (
+    <group>
+      {quakes.length > 0 ? (
+        <points geometry={quakeGeometry} raycast={() => {}}>
+          <pointsMaterial color="#ef4444" size={0.05} sizeAttenuation transparent opacity={0.9} depthWrite={false} />
+        </points>
+      ) : null}
+      {iss ? (
+        <mesh position={iss} raycast={() => {}}>
+          <sphereGeometry args={[0.035, 16, 16]} />
+          <meshBasicMaterial color="#ffffff" />
+        </mesh>
+      ) : null}
+    </group>
+  );
+}
+
 interface GlobeModes {
   night: boolean;
   continent: string | null;
@@ -218,6 +278,7 @@ interface GlobeModes {
   onQuizPick: (hit: { id: string; name: string } | null) => void;
   compareMode: boolean;
   onComparePick: (hit: { id: string; name: string }) => void;
+  live: boolean;
 }
 
 function EarthGroup({ modes }: { modes: GlobeModes }) {
@@ -329,6 +390,7 @@ function EarthGroup({ modes }: { modes: GlobeModes }) {
       <ContinentHighlight slug={modes.continent} />
       <CapitalPins night={modes.night} />
       <FlightArcs />
+      <LiveLayer on={modes.live} />
       <SelectedOutline />
       <CountryLabels countries={countries} />
     </group>
@@ -483,6 +545,7 @@ export function GlobeExperience() {
   const [quizMsg, setQuizMsg] = useState("");
   const [compareMode, setCompareMode] = useState(false);
   const [compare, setCompare] = useState<{ id: string; name: string }[]>([]);
+  const [live, setLive] = useState(false);
   const selected = useSelectedCountry();
 
   const startQuizRound = () => {
@@ -495,6 +558,7 @@ export function GlobeExperience() {
   const modes: GlobeModes = {
     night,
     continent,
+    live,
     quizTarget,
     compareMode,
     onQuizPick: (hit) => {
@@ -592,6 +656,9 @@ export function GlobeExperience() {
             </option>
           ))}
         </select>
+        <button type="button" className={`${btn} ${live ? btnActive : ""}`} onClick={() => setLive((v) => !v)}>
+          🛰️ Live ISS + quakes
+        </button>
       </div>
 
       {quizTarget ? (
@@ -614,6 +681,7 @@ export function GlobeExperience() {
               {compare[0] ? ` — first pick: ${compare[0].name}` : ""}
             </p>
           ) : (
+            <>
             <div className="grid grid-cols-2 gap-4 text-center">
               {compare.map((c) => {
                 const k = getLocalCountryKnowledge(c.id);
@@ -631,6 +699,20 @@ export function GlobeExperience() {
                 );
               })}
             </div>
+            {(() => {
+              const a = centroidOf(compare[0].id);
+              const b = centroidOf(compare[1].id);
+              if (!a || !b) return null;
+              const angle = a.angleTo(b);
+              const km = Math.round(angle * 6371);
+              const hours = km / 850;
+              return (
+                <p className="mt-3 text-center text-sm text-amber-200">
+                  📏 {km.toLocaleString()} km apart · ✈️ ~{hours.toFixed(1)}h flight
+                </p>
+              );
+            })()}
+            </>
           )}
         </div>
       ) : null}
