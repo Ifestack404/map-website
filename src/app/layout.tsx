@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "World Globe",
+  title: "World Globe — Interactive 3D Earth by IFE STACK",
   description:
     "Interactive 3D Earth — explore the planet as World, continent, and country folders.",
 };
