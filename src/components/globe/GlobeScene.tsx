@@ -8,7 +8,6 @@ import { CameraAnimator } from "./CameraAnimator";
 import { CameraControls } from "./CameraControls";
 import { CountryLayer } from "./CountryLayer";
 import { Earth } from "./Earth";
-import { GlobeEffects } from "./GlobeEffects";
 
 function GlobeLighting() {
   const { ambient, sun, hemisphere } = GLOBE_LIGHTING;
@@ -61,7 +60,7 @@ export function GlobeScene({ onGlobeReady }: GlobeSceneProps) {
 
       <CameraControls interactionRef={interactionRef} />
       <CameraAnimator />
-      <GlobeEffects />
+      {/* Post-processing removed: EffectComposer drew black rectangles on some GPUs. */}
     </>
   );
 }
