@@ -220,9 +220,12 @@ function Scene() {
         enablePan={false}
         enableDamping
         dampingFactor={0.08}
-        rotateSpeed={0.5}
-        minDistance={R * 1.35}
-        maxDistance={R * 4.2}
+        rotateSpeed={0.55}
+        minDistance={R * 1.3}
+        maxDistance={R * 4.5}
+        // Full 360° orbit: over the poles, under the globe, any side.
+        minPolarAngle={0}
+        maxPolarAngle={Math.PI}
       />
     </>
   );
@@ -262,6 +265,31 @@ function LoaderOverlay() {
 function SearchBox() {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
+  const selected = useSelectedCountry();
+
+  // Shareable links: ?country=Nigeria opens focused on that country.
+  useEffect(() => {
+    const name = new URLSearchParams(window.location.search).get("country");
+    if (!name) return;
+    const hit = getWorldCountries().find(
+      (c) => c.name.toLowerCase() === name.toLowerCase(),
+    );
+    if (hit) selectCountry({ id: hit.id, name: hit.name });
+  }, []);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (selected) url.searchParams.set("country", selected.name);
+    else url.searchParams.delete("country");
+    window.history.replaceState(null, "", url);
+  }, [selected]);
+
+  const randomCountry = () => {
+    const all = getWorldCountries();
+    const pick = all[Math.floor(Math.random() * all.length)];
+    selectCountry({ id: pick.id, name: pick.name });
+    setOpen(false);
+  };
   const countries = useMemo(
     () =>
       [...getWorldCountries()].sort((a, b) => a.name.localeCompare(b.name)),
@@ -274,7 +302,7 @@ function SearchBox() {
     : [];
 
   return (
-    <div className="absolute top-4 left-1/2 z-20 w-[min(20rem,calc(100vw-9rem))] -translate-x-1/2 sm:top-6">
+    <div className="absolute top-4 left-1/2 z-20 w-[min(22rem,calc(100vw-9rem))] -translate-x-1/2 sm:top-6">
       <input
         value={query}
         onChange={(e) => {
@@ -284,8 +312,15 @@ function SearchBox() {
         onFocus={() => setOpen(true)}
         placeholder="Search a country…"
         aria-label="Search a country"
-        className="w-full rounded-full border border-white/15 bg-slate-950/70 px-4 py-2 text-sm text-slate-100 placeholder:text-slate-400 shadow-lg backdrop-blur-md outline-none focus:border-sky-300/50"
+        className="w-full rounded-full border border-white/15 bg-slate-950/70 px-4 py-2 pr-24 text-sm text-slate-100 placeholder:text-slate-400 shadow-lg backdrop-blur-md outline-none focus:border-sky-300/50"
       />
+      <button
+        type="button"
+        onClick={randomCountry}
+        className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded-full bg-sky-500/90 px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-sky-400"
+      >
+        🎲 Random
+      </button>
       {open && matches.length > 0 ? (
         <ul className="mt-2 overflow-hidden rounded-2xl border border-white/10 bg-slate-950/90 shadow-xl backdrop-blur-xl">
           {matches.map((c) => (
