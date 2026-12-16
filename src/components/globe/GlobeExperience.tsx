@@ -11,7 +11,7 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
-import { OrbitControls, Stars, useProgress, useTexture } from "@react-three/drei";
+import { Stars, TrackballControls, useProgress, useTexture } from "@react-three/drei";
 import {
   BackSide,
   BufferGeometry,
@@ -408,16 +408,14 @@ function Scene({ modes }: { modes: GlobeModes }) {
       <Suspense fallback={null}>
         <EarthGroup modes={modes} />
       </Suspense>
-      <OrbitControls
-        enablePan={false}
-        enableDamping
-        dampingFactor={0.08}
-        rotateSpeed={0.55}
+      <TrackballControls
+        noPan
+        rotateSpeed={2.2}
+        zoomSpeed={1.1}
         minDistance={R * 1.3}
         maxDistance={R * 4.5}
-        // Full 360° orbit: over the poles, under the globe, any side.
-        minPolarAngle={0}
-        maxPolarAngle={Math.PI}
+        staticMoving={false}
+        dynamicDampingFactor={0.12}
       />
     </>
   );
